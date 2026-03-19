@@ -21,8 +21,9 @@ public class InventarioModel {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(name = "data")
     private LocalDate data;
-    @OneToMany(mappedBy = "produto")
+    @OneToMany(mappedBy = "inventario")
     @JsonIgnore
     private List<ItemModel> itens;
 }

@@ -3,7 +3,10 @@ package br.com.angra.oakberry.inventario;
 import br.com.angra.oakberry.item.ItemModel;
 import br.com.angra.oakberry.item.ItemRepository;
 import br.com.angra.oakberry.item.ItemService;
+import br.com.angra.oakberry.produto.ProdutoModel;
 import br.com.angra.oakberry.produto.ProdutoRepository;
+import br.com.angra.oakberry.produto.ProdutoService;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -21,16 +24,19 @@ public class InventarioService {
     private ItemRepository itemRepository;
     private ProdutoRepository produtoRepository;
     private ItemService itemService;
+    private ProdutoService produtoService;
 
     public InventarioService(InventarioRepository inventarioRepository
             ,ItemRepository itemRepository
             ,ProdutoRepository produtoRepository
-            ,ItemService itemService) {
+            ,ItemService itemService
+            ,ProdutoService produtoService) {
 
         this.inventarioRepository = inventarioRepository;
         this.itemRepository = itemRepository;
         this.produtoRepository = produtoRepository;
         this.itemService = itemService;
+        this.produtoService = produtoService;
     }
 
     //Criar inventário
@@ -39,12 +45,28 @@ public class InventarioService {
         inventarioNovo.setData(LocalDate.now());
 
         List<ItemModel> listaDeItens = itemRepository.findAll();
-        inventarioNovo.setItens(listaDeItens);
+        if (listaDeItens.size() != 0){
+            listaDeItens.forEach(i -> i.setQuantidade(0));
+            inventarioNovo.setItens(listaDeItens);
+        }
         return inventarioNovo;
     }
     //Atualizar item
     public ItemModel atualizarItemPorId(Long id, ItemModel itemNovo){
         return itemService.atualizarItemPorId(itemNovo,id);
+    }
+    //Adicionar item
+    public InventarioModel adicionarItem(ProdutoModel produtoModel){
+        itemService.adicionarItem(produtoModel);
+        InventarioModel inventarioModel = new InventarioModel();
+        List<ItemModel> listaItens = itemRepository.findAll();
+        inventarioModel.setItens(listaItens);
+        inventarioModel.setData(LocalDate.now());
+        List<InventarioModel> listaInventario = inventarioRepository.findAll(Sort.by(Sort.Direction.DESC, "id"));
+        InventarioModel ultimoInventario = listaInventario.get(0);
+        Long idUltimoInventario = ultimoInventario.getId();
+        inventarioModel.setId(idUltimoInventario);
+        return inventarioModel;
     }
     //Apagar item
     public void apagarItemPorId(Long id){

@@ -5,6 +5,8 @@ import br.com.angra.oakberry.produto.ProdutoRepository;
 import br.com.angra.oakberry.produto.ProdutoService;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class ItemService {
 
@@ -17,15 +19,11 @@ public class ItemService {
     }
 
     //criar item
-    public ItemModel criarItem(ItemModel itemModel,Long id){
-        if (produtoRepository.existsById(id)){
-            ItemModel itemNovo = new ItemModel();
-            itemNovo.setQuantidade(itemModel.getQuantidade());
-            itemNovo.setProduto(produtoRepository.getById(id));
-            return itemRepository.save(itemNovo);
-        }else {
-            return null;
-        }
+    public ItemModel adicionarItem(ProdutoModel produtoModel){
+        ItemModel itemNovo = new ItemModel();
+        itemNovo.setQuantidade(0);
+        itemNovo.setProduto(produtoRepository.save(produtoModel));
+        return itemRepository.save(itemNovo);
     }
     //apagar item por id
     public void apagarItem(Long id){

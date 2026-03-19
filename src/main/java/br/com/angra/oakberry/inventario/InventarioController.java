@@ -1,6 +1,7 @@
 package br.com.angra.oakberry.inventario;
 
 import br.com.angra.oakberry.item.ItemModel;
+import br.com.angra.oakberry.produto.ProdutoModel;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import br.com.angra.oakberry.item.ItemModel;
@@ -12,7 +13,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 
 @RestController
-@RequestMapping("/sistema")
+@RequestMapping("/inventario")
 public class InventarioController {
 
     private InventarioService inventarioService;
@@ -22,14 +23,14 @@ public class InventarioController {
     }
 
     //Criar inventario
-    @PostMapping
+    @PostMapping("/criar")
     public InventarioModel criarInventarioDeHoje(){
         return inventarioService.criarInventarioDeHoje();
     }
 
     //AtualizarInventario
-    @PutMapping
-    public ItemModel atualizarItemPorId(Long id, ItemModel itemNovo){
+    @PutMapping("/atualizar/item/{id}")
+    public ItemModel atualizarItemPorId(@PathVariable Long id, @RequestBody ItemModel itemNovo){
         return inventarioService.atualizarItemPorId(id,itemNovo);
     }
 
@@ -40,14 +41,20 @@ public class InventarioController {
     }
 
     //mostrar inventário
-    @GetMapping
+    @GetMapping("/mostrar")
     public InventarioModel mostrarInventarioDoDia(){
         return inventarioService.mostrarInventarioDoDia();
     }
 
     //Mostrar inventário da data especifica
-    public InventarioModel mostrarInventarioPorData(LocalDate localDate){
+    @GetMapping("/mostrar/data/{localDate}")
+    public InventarioModel mostrarInventarioPorData(@PathVariable LocalDate localDate){
         return inventarioService.mostrarInventarioPorData(localDate);
+    }
+    //Criar item novo
+    @PutMapping("/criar/item")
+    public InventarioModel criarItem(ProdutoModel produtoModel){
+        return inventarioService.adicionarItem(produtoModel);
     }
 
 }
